@@ -108,6 +108,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Export leads - must come BEFORE /api/leads/:id route to avoid conflicts
+  app.get("/api/leads/export", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { search, stage, source } = req.query;
+      const leads = await storage.getLeads(req.session.userId, {
+        search: search as string,
+        stage: stage as string,
+        source: source as string,
+      });
+      
+      // Convert to CSV format
+      const csvHeader = "Name,Email,Phone,Source,Stage,Notes,Created At\n";
+      const csvRows = leads.map(lead => 
+        `"${lead.name}","${lead.email || ''}","${lead.phone || ''}","${lead.source || ''}","${lead.stage}","${lead.notes || ''}","${lead.createdAt}"`
+      ).join("\n");
+      
+      const csv = csvHeader + csvRows;
+      
+      res.setHeader('Content-Type', 'text/csv');
+      res.setHeader('Content-Disposition', 'attachment; filename="leads.csv"');
+      res.send(csv);
+    } catch (error) {
+      console.error("Export leads error:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
   // Lead routes
   app.get("/api/leads", requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
@@ -202,32 +229,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Export leads
-  app.get("/api/leads/export", requireAuth, async (req: AuthenticatedRequest, res) => {
-    try {
-      const { search, stage, source } = req.query;
-      const leads = await storage.getLeads(req.session.userId, {
-        search: search as string,
-        stage: stage as string,
-        source: source as string,
-      });
-      
-      // Convert to CSV format
-      const csvHeader = "Name,Email,Phone,Source,Stage,Notes,Created At\n";
-      const csvRows = leads.map(lead => 
-        `"${lead.name}","${lead.email || ''}","${lead.phone || ''}","${lead.source || ''}","${lead.stage}","${lead.notes || ''}","${lead.createdAt}"`
-      ).join("\n");
-      
-      const csv = csvHeader + csvRows;
-      
-      res.setHeader('Content-Type', 'text/csv');
-      res.setHeader('Content-Disposition', 'attachment; filename="leads.csv"');
-      res.send(csv);
-    } catch (error) {
-      console.error("Export leads error:", error);
-      res.status(500).json({ error: "Internal server error" });
-    }
-  });
+
 
   const httpServer = createServer(app);
   return httpServer;
