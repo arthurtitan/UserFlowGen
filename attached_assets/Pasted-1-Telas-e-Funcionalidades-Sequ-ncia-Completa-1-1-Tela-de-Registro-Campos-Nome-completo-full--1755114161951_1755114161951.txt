@@ -1,0 +1,302 @@
+1. Telas e Funcionalidades (Sequência Completa)
+1.1. Tela de Registro
+
+Campos:
+
+Nome completo (full_name)
+
+Email (email)
+
+Senha (password)
+
+Ações:
+
+Cadastro via Supabase Auth (email + senha)
+
+Validação de email único
+
+Confirmação por link enviado por email (função padrão Supabase)
+
+1.2. Tela de Login
+
+Campos:
+
+Email
+
+Senha
+
+Ações:
+
+Login via Supabase Auth
+
+Redirecionamento para tela principal (Kanban) após sucesso
+
+Tratamento de erros de autenticação
+
+1.3. Tela Principal – Pipeline Kanban
+
+Objetivo: Exibir leads organizados por estágio do funil.
+
+Elementos:
+
+Colunas: Novo, Em Contato, Negociação, Fechado, Perdido
+
+Cards de leads com:
+
+Nome
+
+Origem
+
+Data de criação
+
+Drag-and-drop para alterar estágio (atualiza campo stage no banco)
+
+Botão "Adicionar Lead" (abre modal de formulário manual)
+
+Botão "Importar Planilha"
+
+Campo de busca + filtros
+
+Ações:
+
+Alterar estágio arrastando o card
+
+Filtrar por nome, data, origem
+
+Abrir tela de detalhes ao clicar no card
+
+1.4. Tela de Inserção Manual de Leads
+
+Campos:
+
+Nome (name)
+
+Email (email)
+
+Telefone (phone)
+
+Origem (source)
+
+Observações (notes)
+
+Ações:
+
+Salvar no banco com stage inicial = novo
+
+Validar email único por usuário
+
+1.5. Importação de Leads via Planilha
+
+Entrada: Arquivo .csv ou .xlsx
+
+Processo:
+
+Upload para Supabase Storage
+
+Função server-side lê o arquivo, valida dados e insere múltiplos leads
+
+Leads importados iniciam no estágio novo
+
+Campos obrigatórios no arquivo:
+
+name, email
+
+Opcionais: phone, source, notes
+
+1.6. Busca e Filtros
+
+Filtros:
+
+Nome (contém)
+
+Estágio (igual a)
+
+Data de criação (intervalo)
+
+Origem (igual a)
+
+Ações:
+
+Aplicar filtros na listagem Kanban
+
+Limpar filtros
+
+1.7. Exportação de Leads
+
+Ação: Botão "Exportar"
+
+Processo:
+
+Gera .csv ou .xlsx com leads filtrados
+
+Download direto pelo navegador
+
+1.8. Tela de Detalhes do Lead
+
+Campos exibidos:
+
+Nome
+
+Email
+
+Telefone
+
+Origem
+
+Estágio
+
+Observações
+
+Data de criação
+
+Histórico de interações
+
+Ações:
+
+Editar dados do lead
+
+Alterar estágio
+
+Adicionar nova interação
+
+1.9. Histórico de Interações
+
+Campos:
+
+Data (date)
+
+Descrição (description)
+
+Usuário responsável (user_id)
+
+Ações:
+
+Adicionar interação
+
+Editar ou excluir interação
+
+Exibição:
+
+Lista em ordem cronológica reversa
+
+2. Modelagem do Banco de Dados (Supabase)
+2.1. Tabela users (Auth gerenciado pelo Supabase)
+
+Gerado automaticamente pelo Supabase Auth.
+
+Campos padrão:
+
+id (uuid) - PK
+
+email (string)
+
+password (hash interno Supabase)
+
+created_at
+
+last_sign_in_at
+
+Campo adicional via profiles:
+
+Nome (full_name)
+
+2.2. Tabela profiles
+
+Finalidade: armazenar dados extras dos usuários.
+
+CREATE TABLE profiles (
+  id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  full_name text,
+  created_at timestamp DEFAULT now()
+);
+
+2.3. Tabela leads
+CREATE TABLE leads (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid REFERENCES profiles(id) ON DELETE CASCADE,
+  name text NOT NULL,
+  email text,
+  phone text,
+  source text,
+  stage text CHECK (stage IN ('novo', 'em_contato', 'negociacao', 'fechado', 'perdido')),
+  notes text,
+  created_at timestamp DEFAULT now()
+);
+
+CREATE UNIQUE INDEX leads_user_email_unique
+ON leads (user_id, email)
+WHERE email IS NOT NULL;
+
+2.4. Tabela interactions
+CREATE TABLE interactions (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  lead_id uuid REFERENCES leads(id) ON DELETE CASCADE,
+  user_id uuid REFERENCES profiles(id) ON DELETE CASCADE,
+  date timestamp DEFAULT now(),
+  description text,
+  created_at timestamp DEFAULT now()
+);
+
+CREATE INDEX interactions_lead_date_idx ON interactions (lead_id, date);
+
+2.5. Tabela imports
+CREATE TABLE imports (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid REFERENCES profiles(id) ON DELETE CASCADE,
+  file_url text,
+  total_records integer,
+  created_at timestamp DEFAULT now()
+);
+
+2.6. Supabase Storage
+
+Bucket: imports
+
+Armazena arquivos .csv e .xlsx
+
+2.7. Views e Funções
+
+View:
+
+CREATE VIEW leads_with_interactions_count AS
+SELECT
+  l.*,
+  COUNT(i.id) AS total_interactions
+FROM leads l
+LEFT JOIN interactions i ON i.lead_id = l.id
+GROUP BY l.id;
+
+
+Funções:
+
+import_leads_from_file(file_url text, user_id uuid)
+
+Lê arquivo do Storage
+
+Valida duplicatas usando índice parcial
+
+Insere leads com stage = 'novo'
+
+export_leads(user_id uuid, filters jsonb)
+
+Retorna CSV/XLSX respeitando filtros e limites
+
+2.8. Segurança (RLS)
+
+Ativar RLS e criar políticas:
+
+ALTER TABLE leads ENABLE ROW LEVEL SECURITY;
+ALTER TABLE interactions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE imports ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Usuário só vê seus leads"
+ON leads
+FOR SELECT USING (user_id = auth.uid());
+
+CREATE POLICY "Usuário só vê suas interações"
+ON interactions
+FOR SELECT USING (user_id = auth.uid());
+
+CREATE POLICY "Usuário só vê suas importações"
+ON imports
+FOR SELECT USING (user_id = auth.uid());
