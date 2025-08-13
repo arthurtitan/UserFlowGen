@@ -66,6 +66,8 @@ export const insertInteractionSchema = createInsertSchema(interactions).omit({
   id: true,
   userId: true,
   createdAt: true,
+}).extend({
+  date: z.string().transform((str) => new Date(str)),
 });
 
 export const insertImportSchema = createInsertSchema(imports).omit({
