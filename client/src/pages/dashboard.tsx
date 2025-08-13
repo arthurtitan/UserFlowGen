@@ -29,7 +29,7 @@ export default function Dashboard() {
   });
 
   const { data: leads = [], isLoading: leadsLoading } = useQuery({
-    queryKey: ["/api/leads", filters],
+    queryKey: ["/api/leads"],
     enabled: !!authData,
   }) as { data: Lead[], isLoading: boolean };
 

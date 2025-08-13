@@ -122,7 +122,7 @@ export default function AddLeadModal({ open, onOpenChange }: AddLeadModalProps) 
 
           <div>
             <Label htmlFor="source">Origem</Label>
-            <Select onValueChange={(value) => form.setValue("source", value)}>
+            <Select onValueChange={(value) => form.setValue("source", value)} value={form.watch("source")}>
               <SelectTrigger>
                 <SelectValue placeholder="Selecione a origem" />
               </SelectTrigger>
