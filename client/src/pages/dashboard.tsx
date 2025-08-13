@@ -16,11 +16,20 @@ import type { Lead } from "@shared/schema";
 export default function Dashboard() {
   const [, setLocation] = useLocation();
   const [filters, setFilters] = useState({ search: "", stage: "", source: "" });
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [showAddLead, setShowAddLead] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  // Debounce search input
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(filters.search);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [filters.search]);
 
   // Check authentication
   const { data: authData, isLoading: authLoading, error: authError } = useQuery({
@@ -29,7 +38,20 @@ export default function Dashboard() {
   });
 
   const { data: leads = [], isLoading: leadsLoading } = useQuery({
-    queryKey: ["/api/leads"],
+    queryKey: ["/api/leads", debouncedSearch, filters.stage, filters.source],
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      if (debouncedSearch) params.append("search", debouncedSearch);
+      if (filters.stage) params.append("stage", filters.stage);
+      if (filters.source) params.append("source", filters.source);
+      
+      const response = await fetch(`/api/leads?${params.toString()}`, {
+        credentials: "include",
+      });
+      
+      if (!response.ok) throw new Error("Failed to fetch leads");
+      return response.json();
+    },
     enabled: !!authData,
   }) as { data: Lead[], isLoading: boolean };
 
