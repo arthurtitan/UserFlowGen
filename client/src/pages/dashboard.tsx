@@ -66,7 +66,7 @@ export default function Dashboard() {
   const exportMutation = useMutation({
     mutationFn: async () => {
       const params = new URLSearchParams();
-      if (filters.search) params.append("search", filters.search);
+      if (debouncedSearch) params.append("search", debouncedSearch);
       if (filters.stage) params.append("stage", filters.stage);
       if (filters.source) params.append("source", filters.source);
       
