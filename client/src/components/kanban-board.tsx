@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { DndContext, DragEndEvent, DragOverlay, DragStartEvent, closestCenter } from "@dnd-kit/core";
+import { DndContext, DragEndEvent, DragOverlay, DragStartEvent, closestCenter, useDroppable } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { useState } from "react";
 import { apiRequest } from "@/lib/queryClient";
@@ -19,6 +19,22 @@ const stages = [
   { id: "fechado", title: "Fechado", color: "bg-green-50", dotColor: "bg-green-500" },
   { id: "perdido", title: "Perdido", color: "bg-red-50", dotColor: "bg-red-500" },
 ];
+
+// Droppable stage component
+function DroppableStage({ stage, children }: { stage: { id: string; title: string; color: string; dotColor: string }; children: React.ReactNode }) {
+  const { setNodeRef } = useDroppable({
+    id: stage.id,
+  });
+
+  return (
+    <div
+      ref={setNodeRef}
+      className="bg-white rounded-lg shadow-sm border border-gray-200 flex flex-col"
+    >
+      {children}
+    </div>
+  );
+}
 
 export default function KanbanBoard({ leads, onLeadClick }: KanbanBoardProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -82,10 +98,7 @@ export default function KanbanBoard({ leads, onLeadClick }: KanbanBoardProps) {
           const stageLeads = getLeadsByStage(stage.id);
           
           return (
-            <div
-              key={stage.id}
-              className="bg-white rounded-lg shadow-sm border border-gray-200 flex flex-col"
-            >
+            <DroppableStage key={stage.id} stage={stage}>
               <div className={`p-4 border-b border-gray-200 ${stage.color}`}>
                 <div className="flex items-center justify-between">
                   <h3 className="font-semibold text-gray-900 flex items-center">
@@ -99,10 +112,7 @@ export default function KanbanBoard({ leads, onLeadClick }: KanbanBoardProps) {
               </div>
               
               <SortableContext items={stageLeads.map(lead => lead.id)} strategy={verticalListSortingStrategy}>
-                <div 
-                  id={stage.id}
-                  className="p-4 flex-1 overflow-y-auto space-y-3 min-h-[200px]"
-                >
+                <div className="p-4 flex-1 overflow-y-auto space-y-3 min-h-[200px]">
                   {stageLeads.map((lead) => (
                     <LeadCard
                       key={lead.id}
@@ -117,7 +127,7 @@ export default function KanbanBoard({ leads, onLeadClick }: KanbanBoardProps) {
                   )}
                 </div>
               </SortableContext>
-            </div>
+            </DroppableStage>
           );
         })}
       </div>
