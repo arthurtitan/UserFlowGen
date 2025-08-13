@@ -141,14 +141,14 @@ export default function Dashboard() {
                 <i className="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
               </div>
               <Select
-                value={filters.stage}
-                onValueChange={(value) => setFilters({ ...filters, stage: value })}
+                value={filters.stage || "all"}
+                onValueChange={(value) => setFilters({ ...filters, stage: value === "all" ? "" : value })}
               >
                 <SelectTrigger className="w-48">
                   <SelectValue placeholder="Todos os estágios" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Todos os estágios</SelectItem>
+                  <SelectItem value="all">Todos os estágios</SelectItem>
                   <SelectItem value="novo">Novo</SelectItem>
                   <SelectItem value="em_contato">Em Contato</SelectItem>
                   <SelectItem value="negociacao">Negociação</SelectItem>
@@ -157,14 +157,14 @@ export default function Dashboard() {
                 </SelectContent>
               </Select>
               <Select
-                value={filters.source}
-                onValueChange={(value) => setFilters({ ...filters, source: value })}
+                value={filters.source || "all"}
+                onValueChange={(value) => setFilters({ ...filters, source: value === "all" ? "" : value })}
               >
                 <SelectTrigger className="w-48">
                   <SelectValue placeholder="Todas as origens" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Todas as origens</SelectItem>
+                  <SelectItem value="all">Todas as origens</SelectItem>
                   <SelectItem value="website">Website</SelectItem>
                   <SelectItem value="facebook">Facebook</SelectItem>
                   <SelectItem value="google">Google</SelectItem>
