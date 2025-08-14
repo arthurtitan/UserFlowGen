@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeadFlow CRM - Sistema de Gestão de Leads</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#1976D2',
+                        secondary: '#424242',
+                        success: '#388E3C',
+                        warning: '#F57C00',
+                        error: '#D32F2F',
+                        info: '#0288D1',
+                        'stage-novo': '#0288D1',
+                        'stage-contato': '#673AB7',
+                        'stage-negociacao': '#F57C00',
+                        'stage-fechado': '#388E3C',
+                        'stage-perdido': '#D32F2F'
+                    }
+                }
+            }
+        };
+    </script>
+</head>
+<body class="font-inter bg-gray-50">
+    <!-- @COMPONENT: AuthContainer -->
+    <div id="authContainer" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 py-12 px-4 sm:px-6 lg:px-8">
+        <!-- @COMPONENT: LoginForm -->
+        <div id="loginForm" class="max-w-md w-full space-y-8 bg-white p-8 rounded-xl shadow-lg">
+            <div class="text-center">
+                <div class="mx-auto h-16 w-16 bg-primary rounded-full flex items-center justify-center mb-4">
+                    <i class="fas fa-chart-line text-white text-2xl"></i>
+                </div>
+                <h2 class="text-3xl font-bold text-gray-900">LeadFlow CRM</h2>
+                <p class="mt-2 text-sm text-gray-600">Faça login em sua conta</p>
+            </div>
+            <form class="mt-8 space-y-6" data-implementation="Should connect to Supabase Auth">
+                <div class="space-y-4">
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                        <input id="email" name="email" type="email" required 
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                               placeholder="seu@email.com" data-bind="loginForm.email">
+                    </div>
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Senha</label>
+                        <input id="password" name="password" type="password" required 
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                               placeholder="••••••••" data-bind="loginForm.password">
+                    </div>
+                </div>
+                <button type="submit" data-event="click:handleLogin" 
+                        class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors">
+                    Entrar
+                </button>
+                <div class="text-center">
+                    <button type="button" onclick="showRegisterForm()" class="text-sm text-primary hover:text-blue-700">
+                        Não tem conta? Registre-se
+                    </button>
+                </div>
+            </form>
+        </div>
+        <!-- @END_COMPONENT: LoginForm -->
+
+        <!-- @COMPONENT: RegisterForm -->
+        <div id="registerForm" class="max-w-md w-full space-y-8 bg-white p-8 rounded-xl shadow-lg hidden">
+            <div class="text-center">
+                <div class="mx-auto h-16 w-16 bg-primary rounded-full flex items-center justify-center mb-4">
+                    <i class="fas fa-user-plus text-white text-2xl"></i>
+                </div>
+                <h2 class="text-3xl font-bold text-gray-900">Criar Conta</h2>
+                <p class="mt-2 text-sm text-gray-600">Registre-se para começar</p>
+            </div>
+            <form class="mt-8 space-y-6" data-implementation="Should connect to Supabase Auth with email confirmation">
+                <div class="space-y-4">
+                    <div>
+                        <label for="fullName" class="block text-sm font-medium text-gray-700 mb-1">Nome Completo</label>
+                        <input id="fullName" name="fullName" type="text" required 
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                               placeholder="Seu nome completo" data-bind="registerForm.fullName">
+                    </div>
+                    <div>
+                        <label for="registerEmail" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                        <input id="registerEmail" name="email" type="email" required 
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                               placeholder="seu@email.com" data-bind="registerForm.email">
+                    </div>
+                    <div>
+                        <label for="registerPassword" class="block text-sm font-medium text-gray-700 mb-1">Senha</label>
+                        <input id="registerPassword" name="password" type="password" required 
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                               placeholder="••••••••" data-bind="registerForm.password">
+                    </div>
+                </div>
+                <button type="submit" data-event="click:handleRegister" 
+                        class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors">
+                    Registrar
+                </button>
+                <div class="text-center">
+                    <button type="button" onclick="showLoginForm()" class="text-sm text-primary hover:text-blue-700">
+                        Já tem conta? Faça login
+                    </button>
+                </div>
+            </form>
+        </div>
+        <!-- @END_COMPONENT: RegisterForm -->
+    </div>
+    <!-- @END_COMPONENT: AuthContainer -->
+
+    <!-- @COMPONENT: MainApp -->
+    <div id="mainApp" class="hidden min-h-screen bg-gray-50">
+        <!-- @COMPONENT: Header -->
+        <header class="bg-white shadow-sm border-b border-gray-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <div class="flex items-center space-x-4">
+                        <div class="h-8 w-8 bg-primary rounded-full flex items-center justify-center">
+                            <i class="fas fa-chart-line text-white text-sm"></i>
+                        </div>
+                        <h1 class="text-xl font-semibold text-gray-900">LeadFlow CRM</h1>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <span class="text-sm text-gray-600" data-bind="user.fullName">João Silva</span>
+                        <button onclick="logout()" class="text-gray-400 hover:text-gray-600 transition-colors">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <!-- @END_COMPONENT: Header -->
+
+        <!-- @COMPONENT: Toolbar -->
+        <div class="bg-white border-b border-gray-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between space-y-4 lg:space-y-0">
+                    <!-- Search and Filters -->
+                    <div class="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-3">
+                        <div class="relative">
+                            <input type="text" placeholder="Buscar leads..." 
+                                   class="pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                                   data-bind="filters.search">
+                            <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        </div>
+                        <select class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" data-bind="filters.stage">
+                            <option value="">Todos os estágios</option>
+                            <option value="novo">Novo</option>
+                            <option value="em_contato">Em Contato</option>
+                            <option value="negociacao">Negociação</option>
+                            <option value="fechado">Fechado</option>
+                            <option value="perdido">Perdido</option>
+                        </select>
+                        <select class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" data-bind="filters.source">
+                            <option value="">Todas as origens</option>
+                            <option value="website">Website</option>
+                            <option value="facebook">Facebook</option>
+                            <option value="google">Google</option>
+                            <option value="referencia">Referência</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="openAddLeadModal()" 
+                                class="inline-flex items-center px-4 py-2 bg-primary text-white rounded-md hover:bg-blue-700 transition-colors">
+                            <i class="fas fa-plus mr-2"></i>
+                            Adicionar Lead
+                        </button>
+                        <button onclick="openImportModal()" 
+                                class="inline-flex items-center px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition-colors">
+                            <i class="fas fa-upload mr-2"></i>
+                            Importar
+                        </button>
+                        <button onclick="exportLeads()" 
+                                class="inline-flex items-center px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors">
+                            <i class="fas fa-download mr-2"></i>
+                            Exportar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: Toolbar -->
+
+        <!-- @COMPONENT: KanbanBoard -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 h-[calc(100vh-240px)]">
+                <!-- @MAP: stages.map(stage => ( -->
+                
+                <!-- Novo Column -->
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200 flex flex-col" data-stage="novo">
+                    <div class="p-4 border-b border-gray-200 bg-blue-50">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-semibold text-gray-900 flex items-center">
+                                <div class="w-3 h-3 bg-stage-novo rounded-full mr-2"></div>
+                                Novo
+                            </h3>
+                            <span class="text-sm text-gray-500 bg-white px-2 py-1 rounded" data-bind="stages.novo.count">12</span>
+                        </div>
+                    </div>
+                    <div class="p-4 flex-1 overflow-y-auto space-y-3" data-implementation="Implement drag-and-drop with react-beautiful-dnd">
+                        <!-- Lead Card -->
+                        <div class="bg-white border border-gray-200 rounded-lg p-3 shadow-sm hover:shadow-md transition-shadow cursor-pointer" 
+                             onclick="openLeadDetails('1')" data-mock="true" draggable="true">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-medium text-gray-900">Maria Santos</h4>
+                                <span class="text-xs text-gray-500">2h atrás</span>
+                            </div>
+                            <p class="text-sm text-gray-600 mb-2">maria.santos@email.com</p>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">Website</span>
+                                <i class="fas fa-grip-vertical text-gray-400"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-white border border-gray-200 rounded-lg p-3 shadow-sm hover:shadow-md transition-shadow cursor-pointer" 
+                             onclick="openLeadDetails('2')" data-mock="true" draggable="true">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-medium text-gray-900">Carlos Lima</h4>
+                                <span class="text-xs text-gray-500">1d atrás</span>
+                            </div>
+                            <p class="text-sm text-gray-600 mb-2">carlos.lima@empresa.com</p>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">Referência</span>
+                                <i class="fas fa-grip-vertical text-gray-400"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Em Contato Column -->
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200 flex flex-col" data-stage="em_contato">
+                    <div class="p-4 border-b border-gray-200 bg-purple-50">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-semibold text-gray-900 flex items-center">
+                                <div class="w-3 h-3 bg-stage-contato rounded-full mr-2"></div>
+                                Em Contato
+                            </h3>
+                            <span class="text-sm text-gray-500 bg-white px-2 py-1 rounded" data-bind="stages.em_contato.count">8</span>
+                        </div>
+                    </div>
+                    <div class="p-4 flex-1 overflow-y-auto space-y-3">
+                        <div class="bg-white border border-gray-200 rounded-lg p-3 shadow-sm hover:shadow-md transition-shadow cursor-pointer" 
+                             onclick="openLeadDetails('3')" data-mock="true" draggable="true">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-medium text-gray-900">Ana Costa</h4>
+                                <span class="text-xs text-gray-500">3h atrás</span>
+                            </div>
+                            <p class="text-sm text-gray-600 mb-2">ana.costa@gmail.com</p>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">Facebook</span>
+                                <i class="fas fa-grip-vertical text-gray-400"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Negociação Column -->
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200 flex flex-col" data-stage="negociacao">
+                    <div class="p-4 border-b border-gray-200 bg-orange-50">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-semibold text-gray-900 flex items-center">
+                                <div class="w-3 h-3 bg-stage-negociacao rounded-full mr-2"></div>
+                                Negociação
+                            </h3>
+                            <span class="text-sm text-gray-500 bg-white px-2 py-1 rounded" data-bind="stages.negociacao.count">5</span>
+                        </div>
+                    </div>
+                    <div class="p-4 flex-1 overflow-y-auto space-y-3">
+                        <div class="bg-white border border-gray-200 rounded-lg p-3 shadow-sm hover:shadow-md transition-shadow cursor-pointer" 
+                             onclick="openLeadDetails('4')" data-mock="true" draggable="true">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-medium text-gray-900">Pedro Oliveira</h4>
+                                <span class="text-xs text-gray-500">1h atrás</span>
+                            </div>
+                            <p class="text-sm text-gray-600 mb-2">pedro@startup.com</p>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded">Google</span>
+                                <i class="fas fa-grip-vertical text-gray-400"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fechado Column -->
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200 flex flex-col" data-stage="fechado">
+                    <div class="p-4 border-b border-gray-200 bg-green-50">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-semibold text-gray-900 flex items-center">
+                                <div class="w-3 h-3 bg-stage-fechado rounded-full mr-2"></div>
+                                Fechado
+                            </h3>
+                            <span class="text-sm text-gray-500 bg-white px-2 py-1 rounded" data-bind="stages.fechado.count">15</span>
+                        </div>
+                    </div>
+                    <div class="p-4 flex-1 overflow-y-auto space-y-3">
+                        <div class="bg-white border border-gray-200 rounded-lg p-3 shadow-sm hover:shadow-md transition-shadow cursor-pointer" 
+                             onclick="openLeadDetails('5')" data-mock="true" draggable="true">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-medium text-gray-900">Luiza Fernandes</h4>
+                                <span class="text-xs text-gray-500">2d atrás</span>
+                            </div>
+                            <p class="text-sm text-gray-600 mb-2">luiza@empresa.com.br</p>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">Referência</span>
+                                <i class="fas fa-grip-vertical text-gray-400"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Perdido Column -->
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200 flex flex-col" data-stage="perdido">
+                    <div class="p-4 border-b border-gray-200 bg-red-50">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-semibold text-gray-900 flex items-center">
+                                <div class="w-3 h-3 bg-stage-perdido rounded-full mr-2"></div>
+                                Perdido
+                            </h3>
+                            <span class="text-sm text-gray-500 bg-white px-2 py-1 rounded" data-bind="stages.perdido.count">3</span>
+                        </div>
+                    </div>
+                    <div class="p-4 flex-1 overflow-y-auto space-y-3">
+                        <div class="bg-white border border-gray-200 rounded-lg p-3 shadow-sm hover:shadow-md transition-shadow cursor-pointer" 
+                             onclick="openLeadDetails('6')" data-mock="true" draggable="true">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-medium text-gray-900">Roberto Silva</h4>
+                                <span class="text-xs text-gray-500">1w atrás</span>
+                            </div>
+                            <p class="text-sm text-gray-600 mb-2">roberto@email.com</p>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">Website</span>
+                                <i class="fas fa-grip-vertical text-gray-400"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- @END_MAP -->
+            </div>
+        </div>
+        <!-- @END_COMPONENT: KanbanBoard -->
+    </div>
+    <!-- @END_COMPONENT: MainApp -->
+
+    <!-- @COMPONENT: AddLeadModal -->
+    <div id="addLeadModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold text-gray-900">Adicionar Novo Lead</h3>
+                    <button onclick="closeAddLeadModal()" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form data-implementation="Should validate and save to Supabase leads table">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Nome *</label>
+                            <input type="text" required 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                                   data-bind="newLead.name">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                            <input type="email" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                                   data-bind="newLead.email">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Telefone</label>
+                            <input type="tel" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                                   data-bind="newLead.phone">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Origem</label>
+                            <select class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                                    data-bind="newLead.source">
+                                <option value="">Selecione a origem</option>
+                                <option value="website">Website</option>
+                                <option value="facebook">Facebook</option>
+                                <option value="google">Google</option>
+                                <option value="referencia">Referência</option>
+                                <option value="outro">Outro</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Observações</label>
+                            <textarea rows="3" 
+                                      class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                                      data-bind="newLead.notes"></textarea>
+                        </div>
+                    </div>
+                    <div class="flex justify-end space-x-3 mt-6">
+                        <button type="button" onclick="closeAddLeadModal()" 
+                                class="px-4 py-2 text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="submit" data-event="click:saveLead" 
+                                class="px-4 py-2 bg-primary text-white rounded-md hover:bg-blue-700 transition-colors">
+                            Salvar Lead
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: AddLeadModal -->
+
+    <!-- @COMPONENT: ImportModal -->
+    <div id="importModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold text-gray-900">Importar Leads</h3>
+                    <button onclick="closeImportModal()" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="space-y-4">
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                        <div class="space-y-2">
+                            <i class="fas fa-cloud-upload-alt text-3xl text-gray-400"></i>
+                            <p class="text-sm text-gray-600">Arraste seu arquivo aqui ou clique para selecionar</p>
+                            <p class="text-xs text-gray-500">Formatos aceitos: CSV, XLSX (máx. 10MB)</p>
+                            <button type="button" data-implementation="Use ObjectUploader component" 
+                                    class="mt-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-colors">
+                                Selecionar Arquivo
+                            </button>
+                        </div>
+                    </div>
+                    <div class="bg-blue-50 p-4 rounded-md">
+                        <h4 class="font-medium text-blue-900 mb-2">Formato do arquivo:</h4>
+                        <ul class="text-sm text-blue-700 space-y-1">
+                            <li>• <strong>Obrigatórios:</strong> name, email</li>
+                            <li>• <strong>Opcionais:</strong> phone, source, notes</li>
+                            <li>• Primeira linha deve conter os cabeçalhos</li>
+                        </ul>
+                    </div>
+                    <div class="flex justify-end space-x-3">
+                        <button type="button" onclick="closeImportModal()" 
+                                class="px-4 py-2 text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="button" data-event="click:processImport" 
+                                class="px-4 py-2 bg-primary text-white rounded-md hover:bg-blue-700 transition-colors">
+                            Importar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: ImportModal -->
+
+    <!-- @COMPONENT: LeadDetailsModal -->
+    <div id="leadDetailsModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-lg font-semibold text-gray-900">Detalhes do Lead</h3>
+                    <button onclick="closeLeadDetails()" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <!-- Lead Info -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Nome</label>
+                            <input type="text" value="Maria Santos" data-bind="leadDetails.name" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                            <input type="email" value="maria.santos@email.com" data-bind="leadDetails.email" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Telefone</label>
+                            <input type="tel" value="(11) 99999-9999" data-bind="leadDetails.phone" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Estágio</label>
+                            <select class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                                    data-bind="leadDetails.stage">
+                                <option value="novo" selected>Novo</option>
+                                <option value="em_contato">Em Contato</option>
+                                <option value="negociacao">Negociação</option>
+                                <option value="fechado">Fechado</option>
+                                <option value="perdido">Perdido</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Origem</label>
+                            <input type="text" value="Website" data-bind="leadDetails.source" readonly 
+                                   class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-md">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Data de Criação</label>
+                            <input type="text" value="15/12/2024 14:30" data-bind="leadDetails.createdAt" readonly 
+                                   class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-md">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Observações -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Observações</label>
+                    <textarea rows="3" data-bind="leadDetails.notes" 
+                              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">Lead interessado em nossos serviços de consultoria. Demonstrou muito interesse durante a conversa inicial.</textarea>
+                </div>
+
+                <!-- Histórico de Interações -->
+                <div class="mb-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-medium text-gray-900">Histórico de Interações</h4>
+                        <button onclick="openAddInteractionModal()" 
+                                class="px-3 py-1 bg-primary text-white text-sm rounded-md hover:bg-blue-700 transition-colors">
+                            <i class="fas fa-plus mr-1"></i>
+                            Adicionar
+                        </button>
+                    </div>
+                    <div class="space-y-3 max-h-60 overflow-y-auto" data-implementation="Load interactions from database">
+                        <!-- @MAP: interactions.map(interaction => ( -->
+                        <div class="bg-gray-50 p-3 rounded-md" data-mock="true">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="text-sm font-medium text-gray-900">Primeiro contato via email</span>
+                                <span class="text-xs text-gray-500">15/12/2024 14:35</span>
+                            </div>
+                            <p class="text-sm text-gray-600">Enviado email de boas-vindas e material informativo sobre nossos serviços.</p>
+                        </div>
+                        <div class="bg-gray-50 p-3 rounded-md" data-mock="true">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="text-sm font-medium text-gray-900">Ligação telefônica</span>
+                                <span class="text-xs text-gray-500">16/12/2024 10:15</span>
+                            </div>
+                            <p class="text-sm text-gray-600">Conversa de 15 minutos. Lead demonstrou interesse em consultoria empresarial. Agendado nova ligação para próxima semana.</p>
+                        </div>
+                        <!-- @END_MAP -->
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex justify-end space-x-3">
+                    <button type="button" onclick="closeLeadDetails()" 
+                            class="px-4 py-2 text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 transition-colors">
+                        Cancelar
+                    </button>
+                    <button type="button" data-event="click:updateLead" 
+                            class="px-4 py-2 bg-primary text-white rounded-md hover:bg-blue-700 transition-colors">
+                        Salvar Alterações
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: LeadDetailsModal -->
+
+    <!-- @COMPONENT: AddInteractionModal -->
+    <div id="addInteractionModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4 z-[60]">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold text-gray-900">Adicionar Interação</h3>
+                    <button onclick="closeAddInteractionModal()" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form data-implementation="Should save to interactions table">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Data e Hora</label>
+                            <input type="datetime-local" data-bind="newInteraction.date" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Descrição *</label>
+                            <textarea rows="4" required data-bind="newInteraction.description" 
+                                      class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                                      placeholder="Descreva a interação com o lead..."></textarea>
+                        </div>
+                    </div>
+                    <div class="flex justify-end space-x-3 mt-6">
+                        <button type="button" onclick="closeAddInteractionModal()" 
+                                class="px-4 py-2 text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="submit" data-event="click:saveInteraction" 
+                                class="px-4 py-2 bg-primary text-white rounded-md hover:bg-blue-700 transition-colors">
+                            Salvar Interação
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: AddInteractionModal -->
+
+    <script>
+        // TODO: Implement business logic, API calls, and state management
+        
+        (function() {
+            // Authentication State Management
+            let currentUser = null;
+            let leads = [];
+            let filters = {
+                search: '',
+                stage: '',
+                source: ''
+            };
+
+            // Navigation Functions
+            function showLoginForm() {
+                document.getElementById('loginForm').classList.remove('hidden');
+                document.getElementById('registerForm').classList.add('hidden');
+            }
+
+            function showRegisterForm() {
+                document.getElementById('loginForm').classList.add('hidden');
+                document.getElementById('registerForm').classList.remove('hidden');
+            }
+
+            function showMainApp() {
+                document.getElementById('authContainer').classList.add('hidden');
+                document.getElementById('mainApp').classList.remove('hidden');
+            }
+
+            function logout() {
+                document.getElementById('authContainer').classList.remove('hidden');
+                document.getElementById('mainApp').classList.add('hidden');
+                showLoginForm();
+            }
+
+            // Modal Functions
+            function openAddLeadModal() {
+                document.getElementById('addLeadModal').classList.remove('hidden');
+                document.getElementById('addLeadModal').classList.add('flex');
+            }
+
+            function closeAddLeadModal() {
+                document.getElementById('addLeadModal').classList.add('hidden');
+                document.getElementById('addLeadModal').classList.remove('flex');
+            }
+
+            function openImportModal() {
+                document.getElementById('importModal').classList.remove('hidden');
+                document.getElementById('importModal').classList.add('flex');
+            }
+
+            function closeImportModal() {
+                document.getElementById('importModal').classList.add('hidden');
+                document.getElementById('importModal').classList.remove('flex');
+            }
+
+            function openLeadDetails(leadId) {
+                document.getElementById('leadDetailsModal').classList.remove('hidden');
+                document.getElementById('leadDetailsModal').classList.add('flex');
+                // TODO: Load lead details from database
+            }
+
+            function closeLeadDetails() {
+                document.getElementById('leadDetailsModal').classList.add('hidden');
+                document.getElementById('leadDetailsModal').classList.remove('flex');
+            }
+
+            function openAddInteractionModal() {
+                document.getElementById('addInteractionModal').classList.remove('hidden');
+                document.getElementById('addInteractionModal').classList.add('flex');
+            }
+
+            function closeAddInteractionModal() {
+                document.getElementById('addInteractionModal').classList.add('hidden');
+                document.getElementById('addInteractionModal').classList.remove('flex');
+            }
+
+            // Export functions to global scope
+            window.showLoginForm = showLoginForm;
+            window.showRegisterForm = showRegisterForm;
+            window.showMainApp = showMainApp;
+            window.logout = logout;
+            window.openAddLeadModal = openAddLeadModal;
+            window.closeAddLeadModal = closeAddLeadModal;
+            window.openImportModal = openImportModal;
+            window.closeImportModal = closeImportModal;
+            window.openLeadDetails = openLeadDetails;
+            window.closeLeadDetails = closeLeadDetails;
+            window.openAddInteractionModal = openAddInteractionModal;
+            window.closeAddInteractionModal = closeAddInteractionModal;
+
+            // Demo: Auto-show main app for design preview
+            setTimeout(() => {
+                showMainApp();
+            }, 1000);
+
+            // TODO: Implement drag and drop functionality
+            // TODO: Implement form validations
+            // TODO: Implement Supabase integration
+            // TODO: Implement file upload for imports
+            // TODO: Implement export functionality
+            // TODO: Implement search and filtering
+            // TODO: Implement real-time updates
+        })();
+    </script>
+</body>
+</html>
